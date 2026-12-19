@@ -4,7 +4,7 @@
 
 This is primarily useful for setting up an air-gapped machine that cannot download or access ado files from SSC, Stata Journal, or STB regularly.
 
-It has two pieces:
+The package contains a Python scraper and a Stata wrapper:
 
 - `scrapessc.py`: a fast, dependency-free Python scraper that retrieves browser-accessible SSC `.pkg` manifests concurrently and writes CSV/JSONL summaries.
 - `scrapessc.ado`: a Stata wrapper with subcommands to run the scraper, retrieve SSC hit counts, list packages from SSC/STB/SJ menus with Stata's `net` tools, and safely dry-run or install packages.
@@ -129,7 +129,7 @@ Preview installation commands without changing your Stata setup:
 scrapessc install, source(ssc) letters(z) dryrun
 ```
 
-Actually install requires explicit confirmation:
+Actually installing requires explicit confirmation:
 
 ```stata
 scrapessc install, source(ssc) letters(z) confirm
