@@ -1,21 +1,11 @@
 *! version 0.1.3 10nov2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
-* 0.1.3 10nov2026: catalog.csv and catalog.jsonl gain a lower-case pkgname
-*   column beside package (whose case is unchanged).
-* 0.1.2 09nov2026: catalog takes letters() with or without quotes (quoted
-*       lists such as letters("q r") were passed with doubled quotes and
-*       broke the Python call); catalog notes and ignores the STB/SJ options,
-*       which it never used; on Windows the default interpreter is python and
-*       the shell line is wrapped so cmd.exe keeps its quotes. list and
-*       install open their capture log under a private name, so they work
-*       while an unnamed user log is open (was r(604)), and each STB/SJ menu
-*       prints once. New option name sjissues(); the old sjiissues() still
-*       works.
-* 0.1.1 09nov2026: catalog expands a leading ~ in script(), python() and
-*       outdir() (findfile returns ~/... under the default PLUS, which the
-*       shell then passed to Python unexpanded); catalog now checks that the
-*       Python scraper actually finished and errors (r(498)) when it did not,
-*       instead of returning 0 with r(outdir) set
+* 0.1.3 10nov2026: lower-case pkgname column in catalog.csv and catalog.jsonl
+* 0.1.2 09nov2026: letters() accepts quoted lists; sjissues() (sjiissues() still
+*       works); list and install run while a log is open; python is the default
+*       interpreter on Windows
+* 0.1.1 09nov2026: leading ~ in script(), python(), and outdir(); catalog
+*       confirms that the scraper finished
 * 0.1.0 07jun2026: first release
 
 program define scrapessc, rclass

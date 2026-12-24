@@ -225,17 +225,20 @@ Install after explicit confirmation:
 
 {title:Changes}
 
-{pstd}0.1.3 (10nov2026): {cmd:catalog.csv} and {cmd:catalog.jsonl} have a new
-{cmd:pkgname} column that gives the package name in lower case. The {cmd:package}
+{pstd}0.1.3 (10nov2026): {cmd:catalog.csv} and {cmd:catalog.jsonl} have a
+{cmd:pkgname} column with the package name in lower case. The {cmd:package}
 column is unchanged.
 
-{pstd}0.1.2 (09nov2026): {cmd:catalog} accepts quoted {opt letters()}, ignores the
-STB/SJ options with a note, and on Windows defaults to {cmd:python} and keeps the
-shell line's quotes. {cmd:list} and {cmd:install} work while a user log is open and
-print each STB/SJ menu once. New option name {opt sjissues()}.
+{pstd}0.1.2 (09nov2026): {opt letters()} accepts quoted lists. The Stata Journal
+option is named {opt sjissues()}, and {opt sjiissues()} still works. {cmd:list} and
+{cmd:install} run while a log is open. On Windows the default interpreter is
+{cmd:python}.
 
-{pstd}0.1.1 (09nov2026): {cmd:catalog} expands a leading {cmd:~} and stops with
-error 498 when the scraper does not finish.
+{pstd}0.1.1 (09nov2026): {opt python()}, {opt script()}, and {opt outdir()} accept a
+leading {cmd:~}. {cmd:catalog} confirms that the scraper finished and stops with
+error 498 if it did not.
+
+{pstd}0.1.0 (07jun2026): first release.
 
 
 {title:Author}

@@ -208,10 +208,10 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
-- **0.1.3 (10 Nov 2026):** `catalog.csv` and `catalog.jsonl` have a new `pkgname` column that gives the package name in lower case. The `package` column is unchanged.
-- **0.1.2 (9 Nov 2026):** `catalog` accepts quoted `letters()` lists (they were passed with doubled quotes and broke the Python call), notes and ignores the STB/SJ options it never used, and on Windows defaults to `python` and wraps the shell line so `cmd.exe` keeps its quotes. `scrapessc.py` expands a leading `~` in `--outdir`. `list` and `install` capture menus through a privately named log, so they no longer stop with `r(604)` while an unnamed user log is open, and each STB/SJ menu prints once. New option name `sjissues()`; `sjiissues()` still works.
-- **0.1.1 (9 Nov 2026):** `catalog` expands a leading `~` in `python()`, `script()`, and `outdir()`. Before, under the default macOS or Linux PLUS folder the shell passed `~/.../scrapessc.py` to Python unexpanded, Python could not open it, and the command still returned 0 with `r(outdir)` set. `catalog` now checks that the scraper finished (it writes a marker through the new `--done-file` argument) and stops with error 498 when it did not.
-- **0.1.0 (7 Jun 2026):** first release.
+- **0.1.3** (2026-11-10): `catalog.csv` and `catalog.jsonl` have a `pkgname` column with the package name in lower case. The `package` column is unchanged.
+- **0.1.2** (2026-11-09): `letters()` accepts quoted lists. The Stata Journal option is named `sjissues()`, and `sjiissues()` still works. `list` and `install` run while a log is open. On Windows the default interpreter is `python`.
+- **0.1.1** (2026-11-09): `python()`, `script()`, and `outdir()` accept a leading `~`. `catalog` confirms that the scraper finished and stops with error 498 if it did not.
+- **0.1.0** (2026-06-07): first release.
 
 ## Companion book
 
