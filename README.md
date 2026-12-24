@@ -27,7 +27,7 @@ README.md                  GitHub README
 Requires Stata 14 or later; `catalog` also needs Python 3.
 
 ```stata
-net install scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace force
+net install scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace
 discard
 which scrapessc
 help scrapessc
