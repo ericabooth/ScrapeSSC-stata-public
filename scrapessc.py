@@ -27,7 +27,7 @@ from pathlib import Path
 SSC_BASE_URL = "http://fmwww.bc.edu/repec/bocode/"
 STB_BASE_URL = "https://www.stata.com/stb/"
 SJ_BASE_URL = "https://www.stata-journal.com/software/"
-USER_AGENT = "scrapessc/0.1 (+https://github.com/ericabooth/scrapessc)"
+USER_AGENT = "scrapessc/0.1 (+https://github.com/ericabooth/ScrapeSSC-stata-public)"
 TIMEOUT = 30
 
 

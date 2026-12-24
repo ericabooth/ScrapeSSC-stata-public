@@ -105,6 +105,9 @@ the linked {cmd:.pkg} manifests concurrently. The Python scraper writes
 {cmd:catalog.csv}, {cmd:catalog.jsonl}, {cmd:summary.md}, and count files.
 
 {pstd}
+{cmd:scrapessc} requires Stata 14 or later; {cmd:catalog} also needs Python 3.
+
+{pstd}
 {opt python()}, {opt script()}, and {opt outdir()} may be quoted, may contain
 spaces, and may start with {cmd:~}, which {cmd:scrapessc} expands from your home
 folder. By default the script is the {cmd:scrapessc.py} installed with the
@@ -222,6 +225,10 @@ Install after explicit confirmation:
 
 {title:Changes}
 
+{pstd}0.1.3 (10nov2026): {cmd:catalog.csv} and {cmd:catalog.jsonl} have a new
+{cmd:pkgname} column that gives the package name in lower case. The {cmd:package}
+column is unchanged.
+
 {pstd}0.1.2 (09nov2026): {cmd:catalog} accepts quoted {opt letters()}, ignores the
 STB/SJ options with a note, and on Windows defaults to {cmd:python} and keeps the
 shell line's quotes. {cmd:list} and {cmd:install} work while a user log is open and
@@ -234,7 +241,6 @@ error 498 when the scraper does not finish.
 {title:Author}
 
 {pstd}
-Eric Booth
-Sr Researcher, Texas 2036
+Eric A. Booth, Sr Researcher, Texas 2036{break}
 eric.a.booth@gmail.com
 

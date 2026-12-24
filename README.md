@@ -24,6 +24,8 @@ README.md                  GitHub README
 
 ## Install From GitHub
 
+Requires Stata 14 or later; `catalog` also needs Python 3.
+
 ```stata
 net install scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace force
 discard
@@ -56,6 +58,7 @@ summary.md
 source_counts.csv
 topic_counts.csv
 keyword_counts.csv
+errors.txt            only when a manifest could not be fetched or read
 raw_pkg/              only when --raw is supplied
 ```
 
@@ -205,9 +208,18 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
+- **0.1.3 (10 Nov 2026):** `catalog.csv` and `catalog.jsonl` have a new `pkgname` column that gives the package name in lower case. The `package` column is unchanged.
 - **0.1.2 (9 Nov 2026):** `catalog` accepts quoted `letters()` lists (they were passed with doubled quotes and broke the Python call), notes and ignores the STB/SJ options it never used, and on Windows defaults to `python` and wraps the shell line so `cmd.exe` keeps its quotes. `scrapessc.py` expands a leading `~` in `--outdir`. `list` and `install` capture menus through a privately named log, so they no longer stop with `r(604)` while an unnamed user log is open, and each STB/SJ menu prints once. New option name `sjissues()`; `sjiissues()` still works.
 - **0.1.1 (9 Nov 2026):** `catalog` expands a leading `~` in `python()`, `script()`, and `outdir()`. Before, under the default macOS or Linux PLUS folder the shell passed `~/.../scrapessc.py` to Python unexpanded, Python could not open it, and the command still returned 0 with `r(outdir)` set. `catalog` now checks that the scraper finished (it writes a marker through the new `--done-file` argument) and stops with error 498 when it did not.
 - **0.1.0 (7 Jun 2026):** first release.
+
+## Companion book
+
+`scrapessc` is described in Chapter 15 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
 
 ## Author
 

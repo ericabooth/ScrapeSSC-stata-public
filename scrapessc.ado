@@ -1,5 +1,5 @@
 *! version 0.1.3 10nov2026
-*! Eric A. Booth
+*! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 * 0.1.3 10nov2026: catalog.csv and catalog.jsonl gain a lower-case pkgname
 *   column beside package (whose case is unchanged).
 * 0.1.2 09nov2026: catalog takes letters() with or without quotes (quoted
