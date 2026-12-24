@@ -1,5 +1,7 @@
-*! version 0.1.3 10nov2026
+*! version 0.1.4 24dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* 0.1.4 24dec2026: install from the Stata Journal and the STB needs neither all
+*       nor replace
 * 0.1.3 10nov2026: lower-case pkgname column in catalog.csv and catalog.jsonl
 * 0.1.2 09nov2026: letters() accepts quoted lists; sjissues() (sjiissues() still
 *       works); list and install run while a log is open; python is the default
@@ -301,11 +303,12 @@ program define _scrapessc_install_one, rclass
     local opts ""
     if "`all'" != "" local opts "`opts' all"
     if "`replace'" != "" local opts "`opts' replace"
-    if `"`opts'"' != "" local opts ", `opts'"
+    local nopts `", from(`from')`opts'"'
+    if `"`opts'"' != "" local opts ",`opts'"
 
     if "`dryrun'" != "" {
         if `"`method'"' == "ssc" di as text "dryrun: ssc install `pkg'`opts'"
-        else di as text `"dryrun: net install `pkg'`opts' from(`from')"'
+        else di as text `"dryrun: net install `pkg'`nopts'"'
         return scalar error = 0
         exit
     }
@@ -314,7 +317,7 @@ program define _scrapessc_install_one, rclass
         capture noisily ssc install `pkg'`opts'
     }
     else {
-        capture noisily net install `pkg'`opts' from(`from')
+        capture noisily net install `pkg'`nopts'
     }
     if _rc {
         di as error "error installing `pkg' (return code " _rc ")"

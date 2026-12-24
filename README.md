@@ -33,7 +33,11 @@ which scrapessc
 help scrapessc
 ```
 
-`scrapessc.pkg` and `stata.toc` ship with the package, so Stata's installer picks up every file in one call.
+`net install` copies the command, its help file, and the Python scraper. To copy the example do-file to your working folder as well, run:
+
+```stata
+net get scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace
+```
 
 ## Run The Fast Python Scraper Directly
 
@@ -208,6 +212,7 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
+- **0.1.4** (2026-12-24): `install` from the Stata Journal and the STB needs neither `all` nor `replace`.
 - **0.1.3** (2026-11-10): `catalog.csv` and `catalog.jsonl` have a `pkgname` column with the package name in lower case. The `package` column is unchanged.
 - **0.1.2** (2026-11-09): `letters()` accepts quoted lists. The Stata Journal option is named `sjissues()`, and `sjiissues()` still works. `list` and `install` run while a log is open. On Windows the default interpreter is `python`.
 - **0.1.1** (2026-11-09): `python()`, `script()`, and `outdir()` accept a leading `~`. `catalog` confirms that the scraper finished and stops with error 498 if it did not.

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.3 10nov2026}{...}
+{* *! version 0.1.4 24dec2026}{...}
 {viewerjumpto "Syntax" "scrapessc##syntax"}{...}
 {viewerjumpto "Description" "scrapessc##description"}{...}
 {viewerjumpto "Examples" "scrapessc##examples"}{...}
@@ -224,6 +224,9 @@ Install after explicit confirmation:
 
 
 {title:Changes}
+
+{pstd}0.1.4 (24dec2026): {cmd:install} from the Stata Journal and the STB needs
+neither {opt all} nor {opt replace}.
 
 {pstd}0.1.3 (10nov2026): {cmd:catalog.csv} and {cmd:catalog.jsonl} have a
 {cmd:pkgname} column with the package name in lower case. The {cmd:package}
