@@ -216,6 +216,7 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
+- **0.1.6** (2026-12-27): `saving()` of `list` and `install` writes the file after the last menu has been read, and `hits` returns the error code of the download.
 - **0.1.5** (2026-12-27): `saving()` of `list` and `install` takes `replace`, `letters()` takes several letters with spaces or commas, and the catalog counts every file type of a package and takes `pkgname` from the name of the manifest file.
 - **0.1.4** (2026-12-24): `install` from the Stata Journal and the STB needs neither `all` nor `replace`.
 - **0.1.3** (2026-11-10): `catalog.csv` and `catalog.jsonl` have a `pkgname` column with the package name in lower case. The `package` column is unchanged.

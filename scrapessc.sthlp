@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.5 27dec2026}{...}
+{* *! version 0.1.6 27dec2026}{...}
 {viewerjumpto "Syntax" "scrapessc##syntax"}{...}
 {viewerjumpto "Description" "scrapessc##description"}{...}
 {viewerjumpto "Examples" "scrapessc##examples"}{...}
@@ -231,6 +231,10 @@ Install after explicit confirmation:
 
 
 {title:Changes}
+
+{pstd}0.1.6 (27dec2026): {opt saving()} of {cmd:list} and {cmd:install} writes the
+file after the last menu has been read, and {cmd:hits} returns the error code of
+the download.
 
 {pstd}0.1.5 (27dec2026): {opt saving()} of {cmd:list} and {cmd:install} takes
 {opt replace}, {opt letters()} takes several letters with spaces or commas, and the

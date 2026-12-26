@@ -1,6 +1,8 @@
-*! version 0.1.5 27dec2026
+*! version 0.1.6 27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 * hits is modeled on ssccount by Tim Morris.
+* 0.1.6 27dec2026: saving() of list and install writes the file after the last menu
+*       has been read; hits returns the error code of the download
 * 0.1.5 27dec2026: saving() of list and install takes replace; the catalog counts
 *       every file type of a package; letters() takes several letters, with or without commas
 * 0.1.4 24dec2026: install from the Stata Journal and the STB needs neither all
@@ -211,7 +213,15 @@ program define _scrapessc_package_loop, rclass
     local pkglist ""
 
     if `"`saving'"' != "" {
-        file open `outfh' using `"`saving'"', write replace
+        * check now that the file can be written; it is replaced at the end,
+        * so a run that stops leaves an earlier file as it was
+        capture confirm new file `"`saving'"'
+        local isnew = (_rc == 0)
+        quietly file open `outfh' using `"`saving'"', write append
+        file close `outfh'
+        if `isnew' erase `"`saving'"'
+        tempfile outtmp
+        quietly file open `outfh' using `"`outtmp'"', write replace
     }
 
     if inlist(`"`source'"', "ssc", "all") {
@@ -280,7 +290,10 @@ program define _scrapessc_package_loop, rclass
         }
     }
 
-    if `"`saving'"' != "" file close `outfh'
+    if `"`saving'"' != "" {
+        file close `outfh'
+        quietly copy `"`outtmp'"' `"`saving'"', replace
+    }
     capture erase `"`pkgsmcl'"'
     local pkglist : list uniq pkglist
     return local pkglist `"`pkglist'"'
@@ -394,29 +407,25 @@ program define _scrapessc_hits, rclass
     }
 
     di as text "downloading `numdsets' months of SSC hits (" %tmm_CY `fromno' " to " %tmm_CY `tono' ")"
-    if "`clear'" == "" {
-        use "http://repec.org/docs/sschotP`fromno'.dta"
-        if c(rc) != 0 {
-            di as error "data in memory would be lost; specify clear"
-            exit 4
-        }
+    capture use "http://repec.org/docs/sschotP`fromno'.dta", `clear'
+    local rc = _rc
+    if `rc' == 4 {
+        di as error "data in memory would be lost; specify clear"
+        exit 4
     }
-    else {
-        capture use "http://repec.org/docs/sschotP`fromno'.dta", clear
-    }
-    if c(rc) != 0 {
+    if `rc' {
         di as error "first month of hits data not available"
-        exit c(rc)
+        exit `rc'
     }
 
     local two = `fromno' + 1
     forvalues i = `two'/`tono' {
         capture quietly append using "http://repec.org/docs/sschotP`i'.dta"
-        if c(rc) != 0 di as error "warning: hits dataset " %tmm_CY `i' " not found"
+        if _rc di as error "warning: hits dataset " %tmm_CY `i' " not found"
     }
 
     capture confirm numeric variable npkghit589
-    if c(rc) == 0 {
+    if _rc == 0 {
         * the March 2009 file has neither mo nor npkghit
         capture generate mo = .
         capture generate double npkghit = .
