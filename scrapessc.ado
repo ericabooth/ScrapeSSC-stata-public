@@ -1,6 +1,9 @@
-*! version 0.1.6 27dec2026
+*! version 0.1.7 27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 * hits is modeled on ssccount by Tim Morris.
+* 0.1.7 27dec2026: list and install read menus with any characters in the titles and
+*       ask to be run without quietly; catalog keeps an earlier catalog when no
+*       manifest can be read; hits checks from(), to(), and fillin() first
 * 0.1.6 27dec2026: saving() of list and install writes the file after the last menu
 *       has been read; hits returns the error code of the download
 * 0.1.5 27dec2026: saving() of list and install takes replace; the catalog counts
@@ -207,6 +210,7 @@ program define _scrapessc_package_loop, rclass
 
     tempfile pkgbase
     local pkgsmcl "`pkgbase'.smcl"
+    _scrapessc_shown `"`pkgsmcl'"'
     tempname outfh
     local nfound = 0
     local nerrors = 0
@@ -314,6 +318,25 @@ program define _scrapessc_saving, rclass
 end
 
 
+* The package names are read from the menus that Stata prints, and a log records
+* nothing under quietly or capture. Stop then, before a file is written. The
+* line displayed here is a SMCL comment, so nothing appears on the screen.
+program define _scrapessc_shown
+    version 14.0
+    args smcl
+    capture log close _scrapessc
+    quietly log using `"`smcl'"', replace smcl name(_scrapessc)
+    display as text "{* menus are shown}" _continue
+    quietly log close _scrapessc
+    mata: st_local("shown", strofreal(any(strpos(cat(st_local("smcl")), "menus are shown"))))
+    if "`shown'" == "0" {
+        di as error "list and install read the package menus that Stata prints;"
+        di as error "run them without quietly or capture (capture noisily works)"
+        exit 198
+    }
+end
+
+
 * Show one net-from menu and capture it to a SMCL file. The capture log has
 * its own name, so an unnamed log the user already has open is not touched.
 program define _scrapessc_netfrom, rclass
@@ -393,6 +416,11 @@ program define _scrapessc_hits, rclass
     }
     local numdsets = 1 + `tono' - `fromno'
 
+    if missing(`fromno', `tono') {
+        di as error "from() and to() take a year and a month, such as 2024m1"
+        exit 198
+    }
+    if `"`fillin'"' != "" confirm number `fillin'
     if `fromno' < 570 {
         di as error "from() must be 2007m7 or later"
         exit 198
@@ -450,7 +478,7 @@ program define _scrapessc_hits, rclass
     label var `command' "Package"
     label var package "Package"
 
-    if `"`fillin'"' != "" {
+    if `"`fillin'"' != "" & _N > 0 {
         quietly fillin package mo
         quietly replace npkghit = `fillin' if missing(npkghit)
         drop _fillin

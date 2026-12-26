@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.6 27dec2026}{...}
+{* *! version 0.1.7 27dec2026}{...}
 {viewerjumpto "Syntax" "scrapessc##syntax"}{...}
 {viewerjumpto "Description" "scrapessc##description"}{...}
 {viewerjumpto "Examples" "scrapessc##examples"}{...}
@@ -104,7 +104,8 @@ alphabetized Boston College {cmd:bocode} archive directories and downloads
 the linked {cmd:.pkg} manifests concurrently. The Python scraper writes
 {cmd:catalog.csv}, {cmd:catalog.jsonl}, {cmd:summary.md}, and count files, and
 replaces files with these names in {opt outdir()}. If some manifests could not
-be read, it says how many and lists them in {cmd:errors.txt}.
+be read, it says how many and lists them in {cmd:errors.txt}. If none could be
+read, it stops and leaves the files of an earlier run as they are.
 
 {pstd}
 {cmd:scrapessc} requires Stata 14 or later; {cmd:catalog} also needs Python 3.
@@ -140,7 +141,9 @@ few packages that the other does not.
 {pstd}
 {cmd:scrapessc hits} is modeled on {cmd:ssccount} by Tim Morris. It downloads the same
 monthly SSC hit-count datasets used by {cmd:ssc hot}, optionally filters by
-author or package, and can save or graph the resulting data. SSC's file for March
+author or package, and can save or graph the resulting data. {opt package()} must
+be the whole package name, and {opt author()} is a regular expression
+({helpb regexm()}); neither depends on case. SSC's file for March
 2009 repeats the counts of February 2009.
 
 {pstd}
@@ -154,7 +157,8 @@ because those software directories are designed to be viewed with Stata's
 {cmd:1/4}); the older spelling {opt sjiissues()} is still accepted. Each STB or SJ
 menu is captured through a privately named log, so these routines also work while
 your own log is open. {opt letters()} takes one or more folder letters separated by
-spaces or commas. {opt saving()} writes a text file with one source and package
+spaces or commas. Both commands read the menus that Stata prints, so they stop with
+an error under {cmd:quietly} or {cmd:capture} ({cmd:capture noisily} works). {opt saving()} writes a text file with one source and package
 name per line, and needs {opt replace} to overwrite a file.
 
 
@@ -231,6 +235,11 @@ Install after explicit confirmation:
 
 
 {title:Changes}
+
+{pstd}0.1.7 (27dec2026): {cmd:list} and {cmd:install} read menus with any characters in
+the package titles and ask to be run without {cmd:quietly}. {cmd:catalog} keeps an
+earlier catalog when no manifest can be read. {cmd:hits} checks {opt from()},
+{opt to()}, and {opt fillin()} before the download.
 
 {pstd}0.1.6 (27dec2026): {opt saving()} of {cmd:list} and {cmd:install} writes the
 file after the last menu has been read, and {cmd:hits} returns the error code of

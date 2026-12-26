@@ -1,4 +1,4 @@
-*! version 0.1.0 07jun2026
+*! version 0.1.7 27dec2026
 
 program define scrapessc_readpkglist, rclass
     version 14.0
@@ -13,11 +13,11 @@ program define scrapessc_readpkglist, rclass
     file open `fh' using `"`fileName'"', read
     file read `fh' line
     while r(eof) == 0 {
-        if regexm(`"`line'"', "@net:describe[ ]+([^!]+)!") {
+        if regexm(`"`macval(line)'"', "@net:describe[ ]+([^!]+)!") {
             local pkgname = regexs(1)
             local pkglist `"`pkglist' `pkgname'"'
         }
-        else if regexm(`"`line'"', "\{net describe ([^:}]+)") {
+        else if regexm(`"`macval(line)'"', "\{net describe ([^:}]+)") {
             local pkgname = regexs(1)
             local pkglist `"`pkglist' `pkgname'"'
         }

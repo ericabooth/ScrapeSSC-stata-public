@@ -154,7 +154,8 @@ scrapessc install, source(sj) sjvolumes(25) sjissues(1) confirm all
 
 `sjissues()` was spelled `sjiissues()` before 0.1.2; the old spelling still works.
 `list` and `install` capture each STB/SJ menu through a privately named log, so they
-also work while your own log is open.
+also work while your own log is open. They read the menus that Stata prints, so run
+them without `quietly` or `capture` (`capture noisily` works).
 
 Overwrite existing installed packages only if you explicitly request it:
 
@@ -216,6 +217,7 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
+- **0.1.7** (2026-12-27): `list` and `install` read menus with any characters in the package titles and ask to be run without `quietly`. `catalog` keeps an earlier catalog when no manifest can be read. `hits` checks `from()`, `to()`, and `fillin()` before the download.
 - **0.1.6** (2026-12-27): `saving()` of `list` and `install` writes the file after the last menu has been read, and `hits` returns the error code of the download.
 - **0.1.5** (2026-12-27): `saving()` of `list` and `install` takes `replace`, `letters()` takes several letters with spaces or commas, and the catalog counts every file type of a package and takes `pkgname` from the name of the manifest file.
 - **0.1.4** (2026-12-24): `install` from the Stata Journal and the STB needs neither `all` nor `replace`.

@@ -361,6 +361,10 @@ def run_catalog(args: argparse.Namespace) -> int:
             if args.progress and (i % args.progress == 0 or i == len(url_tasks)):
                 print(f"Processed {i:,}/{len(url_tasks):,}", file=sys.stderr)
 
+    if errors and not records:
+        # nothing was read: leave the files of an earlier run as they are
+        print(f"None of the {len(errors):,} manifests could be read: {errors[0]}", file=sys.stderr)
+        return 1
     records.sort(key=lambda r: (str(r["source"]), str(r["package"]).lower(), str(r["url"])))
     write_csv(records, outdir / "catalog.csv")
     write_jsonl(records, outdir / "catalog.jsonl")
