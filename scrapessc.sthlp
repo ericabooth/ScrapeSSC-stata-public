@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.4 24dec2026}{...}
+{* *! version 0.1.5 27dec2026}{...}
 {viewerjumpto "Syntax" "scrapessc##syntax"}{...}
 {viewerjumpto "Description" "scrapessc##description"}{...}
 {viewerjumpto "Examples" "scrapessc##examples"}{...}
@@ -62,7 +62,7 @@ List packages available from Stata's net/ssc menus:
 {opt stbissues(numlist)}
 {opt sjvolumes(numlist)}
 {opt sjissues(numlist)}
-{opt saving(filename)}
+{opt saving(filename, replace)}
 ]
 
 {pstd}
@@ -80,7 +80,7 @@ Install packages from SSC, STB, or SJ:
 {opt confirm}
 {opt all}
 {opt replace}
-{opt saving(filename)}
+{opt saving(filename, replace)}
 ]
 
 {pstd}
@@ -102,7 +102,9 @@ after {cmd:scrapessc} is installed.
 {cmd:scrapessc.py} to scrape SSC package manifests. It reads the
 alphabetized Boston College {cmd:bocode} archive directories and downloads
 the linked {cmd:.pkg} manifests concurrently. The Python scraper writes
-{cmd:catalog.csv}, {cmd:catalog.jsonl}, {cmd:summary.md}, and count files.
+{cmd:catalog.csv}, {cmd:catalog.jsonl}, {cmd:summary.md}, and count files, and
+replaces files with these names in {opt outdir()}. If some manifests could not
+be read, it says how many and lists them in {cmd:errors.txt}.
 
 {pstd}
 {cmd:scrapessc} requires Stata 14 or later; {cmd:catalog} also needs Python 3.
@@ -131,24 +133,29 @@ Package names in the catalog keep the case used in each manifest's title line
 names that {cmd:ssc install} uses. From version 0.1.3 the catalog also has a
 {cmd:pkgname} column containing the lower-case name, so you can match catalog rows to
 {cmd:list} output or {cmd:ssc install} directly; {cmd:package} keeps its case.
+{cmd:pkgname} is the name of the {cmd:.pkg} file. The catalog reads the manifests
+in the archive folders, and {cmd:list} reads SSC's menus, so each can contain a
+few packages that the other does not.
 
 {pstd}
-{cmd:scrapessc hits} is modeled on {cmd:ssccount}. It downloads the same
+{cmd:scrapessc hits} is modeled on {cmd:ssccount} by Tim Morris. It downloads the same
 monthly SSC hit-count datasets used by {cmd:ssc hot}, optionally filters by
-author or package, and can save or graph the resulting data.
+author or package, and can save or graph the resulting data. SSC's file for March
+2009 repeats the counts of February 2009.
 
 {pstd}
 {cmd:scrapessc list} and {cmd:scrapessc install} use Stata's own
 {cmd:ssc describe}, {cmd:net from}, {cmd:ssc install}, and {cmd:net install}
 commands. Use these Stata-side routines for STB and Stata Journal software,
 because those software directories are designed to be viewed with Stata's
-{cmd:net} command rather than ordinary browser scraping. These routines are
-intentionally conservative. {cmd:install} defaults to a dry run unless
+{cmd:net} command rather than ordinary browser scraping. {cmd:install} defaults to a dry run unless
 {cmd:confirm} is supplied, and it never uninstalls or deletes existing packages.
 {opt sjissues()} picks the issues within each {opt sjvolumes()} volume (default
 {cmd:1/4}); the older spelling {opt sjiissues()} is still accepted. Each STB or SJ
 menu is captured through a privately named log, so these routines also work while
-your own log is open.
+your own log is open. {opt letters()} takes one or more folder letters separated by
+spaces or commas. {opt saving()} writes a text file with one source and package
+name per line, and needs {opt replace} to overwrite a file.
 
 
 {marker examples}{...}
@@ -224,6 +231,11 @@ Install after explicit confirmation:
 
 
 {title:Changes}
+
+{pstd}0.1.5 (27dec2026): {opt saving()} of {cmd:list} and {cmd:install} takes
+{opt replace}, {opt letters()} takes several letters with spaces or commas, and the
+catalog counts every file type of a package and takes {cmd:pkgname} from the name
+of the manifest file.
 
 {pstd}0.1.4 (24dec2026): {cmd:install} from the Stata Journal and the STB needs
 neither {opt all} nor {opt replace}.

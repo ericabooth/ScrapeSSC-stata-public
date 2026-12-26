@@ -134,9 +134,10 @@ def parse_pkg(text: str, url: str, source: str) -> dict[str, object]:
     distribution_date = ""
 
     for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("d "):
-            content = stripped[2:].strip()
+        # d text; f or F file; g or G platform file (a tab may follow the letter)
+        match = re.match(r"([dfFgG])\s+(.*)$", line.strip())
+        kind, content = match.groups() if match else ("", "")
+        if kind == "d":
             low = content.lower()
             if content.startswith("KW:"):
                 keywords.append(content[3:].strip())
@@ -150,8 +151,11 @@ def parse_pkg(text: str, url: str, source: str) -> dict[str, object]:
                 support.append(content.split(":", 1)[1].strip())
             else:
                 d_lines.append(content)
-        elif stripped.startswith("f "):
-            files.append(stripped[2:].strip())
+        elif kind:
+            if kind in "gG":
+                content = " ".join(content.split()[1:2])
+            if content and content not in files:
+                files.append(content)
 
     parsed = urllib.parse.urlparse(url)
     pkg_file = Path(parsed.path).name
@@ -177,7 +181,7 @@ def parse_pkg(text: str, url: str, source: str) -> dict[str, object]:
     return {
         "source": source,
         "package": package,
-        "pkgname": package.lower(),
+        "pkgname": Path(pkg_file).stem.lower(),
         "pkg_file": pkg_file,
         "archive_dir": archive_dir,
         "title": title,
@@ -263,7 +267,9 @@ def write_summary(records: list[dict[str, object]], errors: list[str], outdir: P
     write_counts(outdir / "source_counts.csv", "source", source_counts)
     write_counts(outdir / "topic_counts.csv", "topic", topic_counts)
     write_counts(outdir / "keyword_counts.csv", "keyword", keyword_counts)
+    (outdir / "errors.txt").unlink(missing_ok=True)
     if errors:
+        print(f"{len(errors):,} manifests could not be read; see errors.txt", file=sys.stderr)
         (outdir / "errors.txt").write_text("\n".join(errors) + "\n", encoding="utf-8")
 
     lines = [

@@ -13,7 +13,7 @@ which scrapessc
 scrapessc catalog, source(ssc) letters(a b) outdir("demo_catalog")
 
 * Stata-only package list retrieval using ssc describe and SMCL parsing.
-scrapessc list, source(ssc) letters(a) saving("demo_ssc_a_packages.csv")
+scrapessc list, source(ssc) letters(a) saving("demo_ssc_a_packages.csv", replace)
 return list
 
 * Safe install preview. No packages are installed unless confirm is specified.

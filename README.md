@@ -66,6 +66,8 @@ errors.txt            only when a manifest could not be fetched or read
 raw_pkg/              only when --raw is supplied
 ```
 
+The scraper replaces files with these names in the output folder.
+
 ## Run From Stata
 
 Full SSC catalog:
@@ -109,7 +111,7 @@ without changing `package`.
 
 ## SSC Hit Counts
 
-The `hits` subcommand mirrors the core use case of `ssccount`: it downloads monthly SSC hit-count datasets, optionally filters by author/package, and can save or graph results.
+The `hits` subcommand is modeled on `ssccount` by Tim Morris: it downloads monthly SSC hit-count datasets, optionally filters by author/package, and can save or graph results.
 
 ```stata
 scrapessc hits, package(reghdfe) from(2024m1) to(2024m12) clear ///
@@ -129,6 +131,8 @@ scrapessc list, source(ssc) letters(a) saving("ssc_a_packages.csv")
 scrapessc list, source(stb) stbissues(1/5) saving("stb_1_5_packages.csv")
 scrapessc list, source(sj) sjvolumes(23/25) sjissues(1/4)
 ```
+
+`saving()` needs `replace`, as in `saving("ssc_a_packages.csv", replace)`, to overwrite a file.
 
 Preview installation commands without changing your Stata setup:
 
@@ -178,7 +182,7 @@ This generalizes the common pattern of looking for SMCL links such as:
 
 ## Speed Advantage Of Python
 
-The slow part of a full metadata catalog is retrieving thousands of individual `.pkg` manifests. A Stata-only approach based on `copy` or `net describe` has to work mostly sequentially. The Python scraper uses concurrent HTTP requests with `--workers`, then writes structured CSV and JSONL outputs in one pass.
+The slow part of a full metadata catalog is retrieving thousands of individual `.pkg` manifests. A Stata-only approach based on `copy` or `net describe` has to work mostly sequentially. The Python scraper uses concurrent HTTP requests with `--workers`, then writes the CSV and JSONL files.
 
 Benchmark on Eric Booth's Mac using StataNow/StataMP 19.5 environment and Python 3 on June 7, 2026:
 
@@ -198,7 +202,7 @@ Processed 3,937/3,937
 real 41.30
 ```
 
-The Stata-side `list` and `install` tools are still useful, but they solve a different problem: they retrieve package names from Stata's package menus and optionally install packages through official `ssc install`/`net install` commands. For full SSC metadata cataloging, Python is the faster and more reproducible path.
+The Stata-side `list` and `install` tools are still useful, but they solve a different problem: they retrieve package names from Stata's package menus and optionally install packages through official `ssc install`/`net install` commands. For a full SSC catalog, use the Python scraper.
 
 STB and Stata Journal software directories are designed to be viewed through Stata's built-in `net` command, not ordinary browser scraping. Use `scrapessc list` and `scrapessc install` for those sources.
 
@@ -212,6 +216,7 @@ STB and Stata Journal software directories are designed to be viewed through Sta
 
 ## Changelog
 
+- **0.1.5** (2026-12-27): `saving()` of `list` and `install` takes `replace`, `letters()` takes several letters with spaces or commas, and the catalog counts every file type of a package and takes `pkgname` from the name of the manifest file.
 - **0.1.4** (2026-12-24): `install` from the Stata Journal and the STB needs neither `all` nor `replace`.
 - **0.1.3** (2026-11-10): `catalog.csv` and `catalog.jsonl` have a `pkgname` column with the package name in lower case. The `package` column is unchanged.
 - **0.1.2** (2026-11-09): `letters()` accepts quoted lists. The Stata Journal option is named `sjissues()`, and `sjiissues()` still works. `list` and `install` run while a log is open. On Windows the default interpreter is `python`.

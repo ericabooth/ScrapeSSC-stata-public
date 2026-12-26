@@ -1,5 +1,7 @@
-*! version 0.1.4 24dec2026
+*! version 0.1.5 27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* 0.1.5 27dec2026: saving() of list and install takes replace; the catalog counts
+*       every file type of a package; letters() takes several letters, with or without commas
 * 0.1.4 24dec2026: install from the Stata Journal and the STB needs neither all
 *       nor replace
 * 0.1.3 10nov2026: lower-case pkgname column in catalog.csv and catalog.jsonl
@@ -151,12 +153,12 @@ program define _scrapessc_list, rclass
     version 14.0
     syntax [, SOURCE(string) LETTERS(string asis) STBIssues(numlist integer) ///
         SJVolumes(numlist integer) SJIssues(numlist integer) sjiissues(numlist integer) ///
-        SAVing(string) ]
+        SAVing(string asis) ]
     if "`sjissues'" == "" local sjissues "`sjiissues'"
 
     _scrapessc_package_loop, mode(list) source(`"`source'"') letters(`"`letters'"') ///
         stbissues(`"`stbissues'"') sjvolumes(`"`sjvolumes'"') sjissues(`"`sjissues'"') ///
-        saving(`"`saving'"')
+        saving(`saving')
     return add
 end
 
@@ -165,7 +167,7 @@ program define _scrapessc_install, rclass
     version 14.0
     syntax [, SOURCE(string) LETTERS(string asis) STBIssues(numlist integer) ///
         SJVolumes(numlist integer) SJIssues(numlist integer) sjiissues(numlist integer) ///
-        DRYrun CONFIRM REPLACE ALL SAVing(string) ]
+        DRYrun CONFIRM REPLACE ALL SAVing(string asis) ]
     if "`sjissues'" == "" local sjissues "`sjiissues'"
 
     if "`confirm'" == "" {
@@ -175,7 +177,7 @@ program define _scrapessc_install, rclass
 
     _scrapessc_package_loop, mode(install) source(`"`source'"') letters(`"`letters'"') ///
         stbissues(`"`stbissues'"') sjvolumes(`"`sjvolumes'"') sjissues(`"`sjissues'"') ///
-        saving(`"`saving'"') `dryrun' `replace' `all'
+        saving(`saving') `dryrun' `replace' `all'
     return add
 end
 
@@ -184,7 +186,7 @@ program define _scrapessc_package_loop, rclass
     version 14.0
     syntax , MODE(string) [ SOURCE(string) LETTERS(string asis) ///
         STBIssues(numlist integer) SJVolumes(numlist integer) ///
-        SJIssues(numlist integer) SAVing(string) DRYrun REPLACE ALL ]
+        SJIssues(numlist integer) SAVing(string asis) DRYrun REPLACE ALL ]
 
     if `"`source'"' == "" local source "ssc"
     local source = lower(`"`source'"')
@@ -192,6 +194,13 @@ program define _scrapessc_package_loop, rclass
         di as error "source() must be one of ssc, stb, sj, or all"
         exit 198
     }
+
+    if `"`saving'"' != "" {
+        _scrapessc_saving `saving'
+        local saving `"`r(filename)'"'
+    }
+    * one folder letter per word: quotes and commas count as spaces
+    mata: st_local("letters", strtrim(ustrregexra(st_local("letters"), "[\x22\x27\x60,]", " ")))
 
     tempfile pkgbase
     local pkgsmcl "`pkgbase'.smcl"
@@ -271,12 +280,23 @@ program define _scrapessc_package_loop, rclass
     }
 
     if `"`saving'"' != "" file close `outfh'
+    capture erase `"`pkgsmcl'"'
     local pkglist : list uniq pkglist
     return local pkglist `"`pkglist'"'
     return scalar n = `nfound'
     return scalar errors = `nerrors'
     di as text "packages found: " as result `nfound'
     if `"`mode'"' == "install" di as text "install errors: " as result `nerrors'
+end
+
+
+* saving(filename [, replace]) of list and install
+program define _scrapessc_saving, rclass
+    version 14.0
+    syntax anything(name=filename id="filename") [, REPLACE]
+    local filename `filename'
+    if "`replace'" == "" confirm new file `"`filename'"'
+    return local filename `"`filename'"'
 end
 
 
@@ -396,6 +416,9 @@ program define _scrapessc_hits, rclass
 
     capture confirm numeric variable npkghit589
     if c(rc) == 0 {
+        * the March 2009 file has neither mo nor npkghit
+        capture generate mo = .
+        capture generate double npkghit = .
         quietly replace mo = 590 if mo == .
         quietly replace npkghit = npkghit589 if npkghit589 != .
         drop npkghit589
