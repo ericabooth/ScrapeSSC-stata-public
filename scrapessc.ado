@@ -1,5 +1,6 @@
 *! version 0.1.5 27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* hits is modeled on ssccount by Tim Morris.
 * 0.1.5 27dec2026: saving() of list and install takes replace; the catalog counts
 *       every file type of a package; letters() takes several letters, with or without commas
 * 0.1.4 24dec2026: install from the Stata Journal and the STB needs neither all
