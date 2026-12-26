@@ -26,25 +26,25 @@ program define scrapessc, rclass
         local subcmd "catalog"
     }
     else if `"`subcmd'"' == "," {
-        local 0 `", `0'"'
+        local 0 `", `macval(0)'"'
         local subcmd "catalog"
     }
 
     local subcmd = lower(`"`subcmd'"')
     if inlist(`"`subcmd'"', "catalog", "cat", "scrape") {
-        _scrapessc_catalog `0'
+        _scrapessc_catalog `macval(0)'
         return add
     }
     else if inlist(`"`subcmd'"', "hits", "count") {
-        _scrapessc_hits `0'
+        _scrapessc_hits `macval(0)'
         return add
     }
     else if inlist(`"`subcmd'"', "list", "describe") {
-        _scrapessc_list `0'
+        _scrapessc_list `macval(0)'
         return add
     }
     else if `"`subcmd'"' == "install" {
-        _scrapessc_install `0'
+        _scrapessc_install `macval(0)'
         return add
     }
     else {
@@ -76,6 +76,11 @@ program define _scrapessc_catalog, rclass
 
     local iswin = ("`c(os)'" == "Windows")
     if `"`outdir'"' == "" local outdir "`c(pwd)'/scrapessc_catalog"
+    mata: st_local("misread", strofreal(_scrapessc_misread("outdir")))
+    if `misread' {
+        di as error "outdir(): Stata reads a part of the name as a macro ($ or a left quote); use another name"
+        exit 198
+    }
     if `"`python'"' == "" {
         if `iswin' local python "python"
         else local python "python3"
@@ -164,7 +169,7 @@ program define _scrapessc_list, rclass
 
     _scrapessc_package_loop, mode(list) source(`"`source'"') letters(`"`letters'"') ///
         stbissues(`"`stbissues'"') sjvolumes(`"`sjvolumes'"') sjissues(`"`sjissues'"') ///
-        saving(`saving')
+        saving(`macval(saving)')
     return add
 end
 
@@ -183,7 +188,7 @@ program define _scrapessc_install, rclass
 
     _scrapessc_package_loop, mode(install) source(`"`source'"') letters(`"`letters'"') ///
         stbissues(`"`stbissues'"') sjvolumes(`"`sjvolumes'"') sjissues(`"`sjissues'"') ///
-        saving(`saving') `dryrun' `replace' `all'
+        saving(`macval(saving)') `dryrun' `replace' `all'
     return add
 end
 
@@ -202,6 +207,11 @@ program define _scrapessc_package_loop, rclass
     }
 
     if `"`saving'"' != "" {
+        mata: st_local("misread", strofreal(_scrapessc_misread("saving")))
+        if `misread' {
+            di as error "saving(): Stata reads a part of the name as a macro ($ or a left quote); use another name"
+            exit 198
+        }
         _scrapessc_saving `saving'
         local saving `"`r(filename)'"'
     }
@@ -394,6 +404,11 @@ program define _scrapessc_hits, rclass
     tempvar command
 
     if `"`saving'"' != "" {
+        mata: st_local("misread", strofreal(_scrapessc_misread("saving")))
+        if `misread' {
+            di as error "saving(): Stata reads a part of the name as a macro ($ or a left quote); use another name"
+            exit 198
+        }
         _prefix_saving `saving'
         local saving `"`s(filename)'"'
         local replace `"`s(replace)'"'
@@ -516,4 +531,16 @@ program define _scrapessc_hits, rclass
         save `"`saving'"', `replace'
         return local saving `"`saving'"'
     }
+end
+
+
+version 14.0
+mata:
+// Does Stata read a part of the text in local macro n as a macro of its own?
+// A file name with such a part would lead to another file.
+real scalar _scrapessc_misread(string scalar n)
+{
+    if (_stata("local _ss_v " + char(96) + char(34) + char(96) + n + char(39) + char(34) + char(39), 1)) return(1)
+    return(st_local("_ss_v") != st_local(n))
+}
 end
