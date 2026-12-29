@@ -1,13 +1,13 @@
 # scrapessc
 
-`scrapessc` is a small Stata/Python package for building a local catalog of SSC package metadata and for listing/installing user-written packages from SSC, STB, and Stata Journal software archives.
+`scrapessc` builds a local catalog of SSC package metadata. It can also list and install user-written packages from the SSC, STB, and Stata Journal software archives.
 
-This is primarily useful for setting up an air-gapped machine that cannot download or access ado files from SSC, Stata Journal, or STB regularly.
+It is mainly useful for setting up an air-gapped machine that cannot regularly download ado files from SSC, the Stata Journal, or the STB.
 
-The package contains a Python scraper and a Stata wrapper:
+The package has a Python scraper and a Stata wrapper:
 
-- `scrapessc.py`: a fast, dependency-free Python scraper that retrieves browser-accessible SSC `.pkg` manifests concurrently and writes CSV/JSONL summaries.
-- `scrapessc.ado`: a Stata wrapper with subcommands to run the scraper, retrieve SSC hit counts, list packages from SSC/STB/SJ menus with Stata's `net` tools, and safely dry-run or install packages.
+- `scrapessc.py`: a Python scraper with no dependencies. It downloads the browser-accessible SSC `.pkg` manifests concurrently and writes CSV and JSONL summaries.
+- `scrapessc.ado`: a Stata command with subcommands that run the scraper, retrieve SSC hit counts, list packages from the SSC, STB, and SJ menus with Stata's `net` tools, and preview or install packages.
 
 ## Files
 
@@ -24,7 +24,7 @@ README.md                  GitHub README
 
 ## Install From GitHub
 
-Requires Stata 14 or later; `catalog` also needs Python 3.
+`scrapessc` requires Stata 14 or later. `catalog` also needs Python 3.
 
 ```stata
 net install scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace
@@ -39,7 +39,7 @@ help scrapessc
 net get scrapessc, from("https://raw.githubusercontent.com/ericabooth/ScrapeSSC-stata-public/main/") replace
 ```
 
-## Run The Fast Python Scraper Directly
+## Run The Python Scraper Directly
 
 Full SSC scrape:
 
@@ -91,8 +91,7 @@ scrapessc catalog, source(ssc) script("/path/to/scrapessc.py") outdir("ssc_catal
 A leading `~` in `python()`, `script()`, or `outdir()` is expanded from your home
 folder, including the `~/...` path that `findfile` reports under the default PLUS
 folder. If Python does not run or does not finish, `scrapessc catalog` stops with
-error 498 instead of returning as if it had worked. `letters()` may be given with
-or without quotes. On Windows the default interpreter is `python` (elsewhere
+error 498. `letters()` may be given with or without quotes. On Windows the default interpreter is `python` (elsewhere
 `python3`). A bare `scrapessc` with no subcommand runs `catalog`, which scrapes all
 of SSC into `scrapessc_catalog/` in the working folder.
 
@@ -104,14 +103,14 @@ import delimited using "ssc_catalog/catalog.csv", varnames(1) bindquote(strict) 
 ```
 
 Package names in the catalog keep the case of each manifest's title line (often
-upper case, as in the SSC hits data); `list` returns the lower-case names that
+upper case, as in the SSC hits data), and `list` returns the lower-case names that
 `ssc install` uses. From 0.1.3 the catalog also has a `pkgname` column with the
 lower-case name, so you can match catalog rows to `list` output or `ssc install`
 without changing `package`.
 
 ## SSC Hit Counts
 
-The `hits` subcommand is modeled on `ssccount` by Tim Morris: it downloads monthly SSC hit-count datasets, optionally filters by author/package, and can save or graph results.
+The `hits` subcommand is modeled on `ssccount` by Tim Morris. It downloads monthly SSC hit-count datasets, optionally filters them by author or package, and can save or graph the results.
 
 ```stata
 scrapessc hits, package(reghdfe) from(2024m1) to(2024m12) clear ///
@@ -140,24 +139,24 @@ Preview installation commands without changing your Stata setup:
 scrapessc install, source(ssc) letters(z) dryrun
 ```
 
-Actually installing requires explicit confirmation:
+To install the packages, add `confirm`:
 
 ```stata
 scrapessc install, source(ssc) letters(z) confirm
 ```
 
-Install auxiliary files only if you explicitly want them copied to the working directory:
+Add `all` only if you want the auxiliary files copied to the working directory:
 
 ```stata
 scrapessc install, source(sj) sjvolumes(25) sjissues(1) confirm all
 ```
 
-`sjissues()` was spelled `sjiissues()` before 0.1.2; the old spelling still works.
+`sjissues()` was spelled `sjiissues()` before 0.1.2, and the old spelling still works.
 `list` and `install` capture each STB/SJ menu through a privately named log, so they
 also work while your own log is open. They read the menus that Stata prints, so run
 them without `quietly` or `capture` (`capture noisily` works).
 
-Overwrite existing installed packages only if you explicitly request it:
+To overwrite packages that are already installed, add `replace`:
 
 ```stata
 scrapessc install, source(ssc) letters(z) confirm replace
@@ -174,16 +173,16 @@ return list
 display "`r(pkglist)'"
 ```
 
-This generalizes the common pattern of looking for SMCL links such as:
+It looks for SMCL links such as:
 
 ```text
 {net describe a2reg:a2reg}
 @net:describe pkgname!pkgname@
 ```
 
-## Speed Advantage Of Python
+## Speed Of The Python Scraper
 
-The slow part of a full metadata catalog is retrieving thousands of individual `.pkg` manifests. A Stata-only approach based on `copy` or `net describe` has to work mostly sequentially. The Python scraper uses concurrent HTTP requests with `--workers`, then writes the CSV and JSONL files.
+The slow part of a full metadata catalog is downloading thousands of individual `.pkg` manifests. In Stata alone, `copy` or `net describe` has to do this mostly one file at a time. The Python scraper uses concurrent HTTP requests with `--workers`, then writes the CSV and JSONL files.
 
 Benchmark on Eric Booth's Mac using StataNow/StataMP 19.5 environment and Python 3 on June 7, 2026:
 
@@ -203,17 +202,17 @@ Processed 3,937/3,937
 real 41.30
 ```
 
-The Stata-side `list` and `install` tools are still useful, but they solve a different problem: they retrieve package names from Stata's package menus and optionally install packages through official `ssc install`/`net install` commands. For a full SSC catalog, use the Python scraper.
+For a full SSC catalog, use the Python scraper. The `list` and `install` subcommands do a different job: they read package names from Stata's package menus and can install packages through the official `ssc install` and `net install` commands.
 
-STB and Stata Journal software directories are designed to be viewed through Stata's built-in `net` command, not ordinary browser scraping. Use `scrapessc list` and `scrapessc install` for those sources.
+STB and Stata Journal software directories are designed to be viewed through Stata's built-in `net` command and not scraped as web pages. Use `scrapessc list` and `scrapessc install` for those sources.
 
 ## Safety Notes
 
-- `scrapessc install` defaults to dry-run unless `confirm` is specified.
+- `scrapessc install` only previews the installation unless you specify `confirm`.
 - The package never uninstalls or deletes existing Stata packages.
-- `replace` is opt-in.
-- `all` is opt-in because auxiliary files are usually copied to the current working directory.
-- Generated catalogs should not be committed unless you intentionally want a snapshot in the repository.
+- `replace` is off unless you specify it.
+- `all` is off unless you specify it, because auxiliary files are usually copied to the current working directory.
+- Do not commit a generated catalog unless you want a snapshot of it in the repository.
 
 ## Changelog
 
